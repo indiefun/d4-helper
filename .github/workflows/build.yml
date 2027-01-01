@@ -56,6 +56,7 @@ jobs:
           $exeHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
           $body = Get-Content -LiteralPath RELEASE_NOTES.md -Raw -Encoding utf8
           Set-Content -LiteralPath $notes -Value "$body`n`n### SHA-256`n`n- ``D4Helper.zip``  ``$hash```n- ``D4Helper.exe``  ``$exeHash``" -Encoding utf8
-          $flags = if ($tag.Contains('-')) { @('--prerelease','--latest=false') } else { @('--latest') }
+          $flags = @('--latest')
+          if ($tag.Contains('-')) { $flags = @('--prerelease', '--latest=false') }
           gh release create $tag $zip $exe --repo $env:GITHUB_REPOSITORY --verify-tag --title "D4 Helper $tag" --notes-file $notes @flags
           if ($LASTEXITCODE) { throw 'Release publication failed' }
