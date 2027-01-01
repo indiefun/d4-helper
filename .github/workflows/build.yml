@@ -2,71 +2,60 @@ name: Build D4Helper
 
 on:
   push:
-    branches:
-      - main
-      - master
-    tags:
-      - "v*"
+    branches: [main, master, 'feat/**', 'refactor/**']
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: rust-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
-  build-windows:
+  check:
+    if: github.ref_type != 'tag' || github.event_name != 'push'
     runs-on: windows-latest
-
+    timeout-minutes: 35
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: "3.14"
-          cache: pip
-
-      - name: Install dependencies
-        run: python -m pip install -r requirements.txt
-
-      - name: Syntax check
-        run: python -m py_compile right_hold_toggle.py
-
-      - name: Application tests
-        run: python -m unittest discover -s tests -v
-
-      - name: Read version
-        id: version
+          persist-credentials: false
+      - &build
+        name: Test Rust and verify the Windows x64 portable package
         shell: pwsh
         run: |
-          $version = (Get-Content -LiteralPath .\VERSION -Raw).Trim()
-          "version=$version" >> $env:GITHUB_OUTPUT
-          if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne "v$version") {
-            throw "Tag $env:GITHUB_REF_NAME does not match VERSION v$version"
-          }
+          rustup toolchain install 1.94.0-x86_64-pc-windows-msvc --profile minimal --component rustfmt --component clippy
+          if ($LASTEXITCODE) { throw 'Rust toolchain unavailable' }
+          $env:RUSTUP_TOOLCHAIN = '1.94.0-x86_64-pc-windows-msvc'
+          ./tools/check-release.ps1
+          ./build.ps1 -SkipDesktop
 
-      - name: Build executable
-        shell: pwsh
-        run: ./build.ps1
-
-      - name: Prepare portable release assets
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    permissions:
+      contents: write
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - *checkout
+      - *build
+      - name: Publish the verified portable package to GitHub Releases
         shell: pwsh
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $versionedArchive = ".\dist\D4Helper-portable-v$env:VERSION.zip"
-          if (-not (Test-Path -LiteralPath $versionedArchive)) {
-            throw "Portable archive was not created: $versionedArchive"
-          }
-          Copy-Item -LiteralPath $versionedArchive -Destination ".\dist\D4Helper-windows-latest.zip" -Force
-
-      - name: Create GitHub release
-        if: github.ref_type == 'tag'
-        uses: softprops/action-gh-release@v2
-        with:
-          name: D4Helper ${{ github.ref_name }}
-          body_path: RELEASE_NOTES.md
-          generate_release_notes: true
-          files: |
-            dist/D4Helper-windows-latest.zip
+          $tag = $env:GITHUB_REF_NAME
+          $zip = 'dist/rust/D4Helper.zip'
+          $exe = 'dist/rust/D4Helper.exe'
+          $notes = Join-Path $env:RUNNER_TEMP 'release.md'
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+          $exeHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
+          $body = Get-Content -LiteralPath RELEASE_NOTES.md -Raw -Encoding utf8
+          Set-Content -LiteralPath $notes -Value "$body`n`n### SHA-256`n`n- ``D4Helper.zip``  ``$hash```n- ``D4Helper.exe``  ``$exeHash``" -Encoding utf8
+          $flags = if ($tag.Contains('-')) { @('--prerelease','--latest=false') } else { @('--latest') }
+          gh release create $tag $zip $exe --repo $env:GITHUB_REPOSITORY --verify-tag --title "D4 Helper $tag" --notes-file $notes @flags
+          if ($LASTEXITCODE) { throw 'Release publication failed' }

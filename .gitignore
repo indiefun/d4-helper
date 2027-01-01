@@ -1,27 +1,20 @@
-# Python
+# Rust build, verification and local release files
+/target/
+/.wrangler/
+/node_modules/
+/dist/
+/desk.json
+/config.json
+/config.go.json
+/workspace.timeline.json
+
+# Local tooling, older build caches and editor state
+/.venv/
+/build/
 __pycache__/
-*.py[cod]
-*.pyo
-
-# PyInstaller
-build/
-dist/
 *.spec
-native/*.dll
-native/*.lib
-native/*.exp
-native/*.obj
-/fast_input_kernel.obj
-/fast_input_kernel.lib
-/fast_input_kernel.exp
-
-# Local logs
+/native/*.dll
 *.log
-
-# Cloudflare Wrangler
-.wrangler/
-
-# Local editor and OS files
 .vscode/
 .idea/
 .DS_Store

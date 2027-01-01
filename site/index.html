@@ -3,165 +3,85 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>D4Helper - 按角色切换宏配置的暗黑 4 助手</title>
-  <meta name="description" content="D4Helper v1.7 支持按角色管理 Profile，独立保存宏和一键启动配置。提供自动按住、循环连按、录制回放和游戏内状态浮层，适用于 Windows 上的暗黑破坏神 IV。">
-  <meta property="og:title" content="D4Helper - 按角色切换宏配置的暗黑 4 助手">
-  <meta property="og:description" content="为不同角色保存独立的宏与一键启动配置，点击 Profile 标签即可切换。Windows 免安装，开源免费。">
+  <title>D4 Helper · 暗黑 4 键鼠助手</title>
+  <meta name="description" content="在暗黑 4 里一键连按、长按或播放录制的动作。D4 Helper 是免费的 Windows x64 键鼠助手，支持鼠标轨迹、整段循环和游戏浮窗。">
+  <meta property="og:title" content="D4 Helper · 暗黑 4 键鼠助手">
+  <meta property="og:description" content="设置好自己的快捷键，回到游戏，按一次就能开始。">
+  <meta property="og:image" content="https://d4-helper.luming.host/assets/workspace.webp">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/config-window.png">
   <link rel="icon" href="assets/favicon.ico">
+  <link rel="preload" href="assets/dusk.webp" as="image">
   <link rel="stylesheet" href="styles.css">
-  <script src="script.js" defer></script>
+  <script src="gallery.js" defer></script>
 </head>
-<body>
-  <a class="skip-link" href="#top">跳到正文</a>
-  <header class="topbar">
-    <a class="brand" href="#top" aria-label="D4Helper 首页">
-      <img class="brand-mark" src="assets/app-icon.png" alt="" width="38" height="38">
-      <span>D4Helper</span>
-    </a>
-    <nav class="nav" aria-label="页面导航">
-      <a href="#profiles">角色配置</a>
-      <a href="#features">功能</a>
-      <a href="#screenshots">截图</a>
-      <a href="#usage">使用</a>
-      <a href="#download">下载</a>
+<body id="top">
+  <a class="skip" href="#start">跳到上手指南</a>
+  <header><div class="wrap bar">
+    <a class="brand" href="#top"><img width="38" height="38" src="assets/app-icon.png" alt="">D4 Helper</a>
+    <nav aria-label="站点导航">
+      <a href="#tour">功能预览</a><a href="#start">快速上手</a><a href="#faq">常见问题</a>
+      <a class="source" href="https://github.com/indiefun/d4-helper">GitHub ↗</a>
     </nav>
-  </header>
-
-  <main id="top">
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">D4Helper v1.7.0 · Windows</p>
-        <h1><span>换个角色，</span><span>配置也跟着切换。</span></h1>
-        <p class="lead">为野蛮人、法师或不同玩法保存独立的宏和一键启动配置。点击 Profile 标签就能切换，少一点重复设置，多一点专注游戏。</p>
-        <div class="hero-actions">
-          <a class="button primary" href="https://gh-proxy.com/https://github.com/indiefun/d4-helper/releases/latest/download/D4Helper-windows-latest.zip">下载 Windows 版</a>
-          <a class="button secondary" href="https://github.com/indiefun/d4-helper/releases/latest">GitHub Release</a>
+    <a class="top-download" href="#download">下载助手</a>
+  </div></header>
+  <main>
+    <section class="hero" aria-labelledby="headline"><div class="wrap intro">
+      <div>
+        <p class="edition"><span></span>暗黑破坏神 IV · Windows x64</p>
+        <h1 id="headline">重复的按键，<br><em>交给一个快捷键。</em></h1>
+        <p class="lead">连按交互键、按住鼠标右键，或录下一整套连招。<br>回到游戏，按一次开始，再按一次停止循环。</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/indiefun/d4-helper/releases/download/v2.0.0/D4Helper.zip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 Windows 版</a>
+          <a class="secondary" href="#start">第一次使用 <span>↓</span></a>
         </div>
-        <p class="hero-note">只在匹配的暗黑 4 窗口前台时生效，切出游戏自动停止宏并释放按键。</p>
-        <dl class="hero-stats" aria-label="工具特点">
-          <div><dt>Profile</dt><dd>角色配置独立保存</dd></div>
-          <div><dt>1ms</dt><dd>最低调度间隔</dd></div>
-          <div><dt>MIT</dt><dd>开源 · 解压即用</dd></div>
-        </dl>
+        <p class="version">Rust 版 · <span>v2.0.0</span>　/　免费开源　/　解压即用</p>
       </div>
-      <div class="hero-panel" aria-label="Profile 配置切换示例">
-        <div class="panel-header"><strong>Profile</strong><span>配置切换示例</span></div>
-        <div class="demo-tabs" role="tablist" aria-label="查看不同角色的配置示例">
-          <button id="tab-barbarian" role="tab" aria-selected="true" aria-controls="demo-barbarian" data-profile="barbarian">野蛮人</button>
-          <button id="tab-sorcerer" role="tab" aria-selected="false" aria-controls="demo-sorcerer" data-profile="sorcerer" tabindex="-1">法师</button>
-          <button id="tab-druid" role="tab" aria-selected="false" aria-controls="demo-druid" data-profile="druid" tabindex="-1">德鲁伊</button>
+      <figure class="hud">
+        <img src="assets/overlay.png" width="488" height="228" alt="电球法师方案中，F1 自动交互正在运行，中键持续按住处于待命状态，按 F11 锁窗">
+        <figcaption>游戏浮窗示例 <i></i> 绿色表示运行中</figcaption>
+      </figure>
+    </div></section>
+    <section id="tour" class="wrap section tour" aria-labelledby="tour-title">
+      <div>
+        <p class="eyebrow">功能预览</p><h2 id="tour-title">按你的习惯来</h2>
+        <div id="choices">
+          <a href="assets/workspace.webp" aria-current="true" data-alt="主窗口里有三个独立的角色方案，当前在用的是电球法师"><strong>每个角色一套方案</strong><span>换角色时启用对应方案。可以复制、导入或导出，和朋友分享自己的设置。</span></a>
+          <a href="assets/sequence.webp" data-alt="编辑动作步骤时，可以设置按住和松开时长，插入等待或鼠标移动"><strong>连按、长按和连招</strong><span>按住多久、松开后等多久都能调整。可以在任意一步插入等待，或在游戏截图上选点移动鼠标。</span></a>
+          <a href="assets/recording.webp" data-alt="录制设置支持只录按键、点击位置或完整移动轨迹"><strong>录下操作，整段循环</strong><span>按 F12 开始或结束录制。可只录按键，也可记住鼠标落点和移动轨迹，再设置每轮间隔。</span></a>
         </div>
-        <div id="demo-barbarian" class="macro-preview" role="tabpanel" aria-labelledby="tab-barbarian" tabindex="0">
-          <div class="macro-row"><span>F1</span><strong>交互</strong><em>循环连按</em></div>
-          <div class="macro-row"><span>F3</span><strong>旋风斩</strong><em>自动按住</em></div>
-          <div class="macro-row"><span>F4</span><strong>增益技能</strong><em>循环连按</em></div>
-          <div class="demo-launch"><span>鼠标中键 · 一键启动</span><strong>交互 / 旋风斩 / 增益技能</strong></div>
-        </div>
-        <div id="demo-sorcerer" class="macro-preview" role="tabpanel" aria-labelledby="tab-sorcerer" tabindex="0" hidden>
-          <div class="macro-row"><span>F1</span><strong>交互</strong><em>循环连按</em></div>
-          <div class="macro-row"><span>F2</span><strong>主技能</strong><em>自动按住</em></div>
-          <div class="macro-row"><span>F3</span><strong>护盾组合</strong><em>录制回放</em></div>
-          <div class="demo-launch"><span>鼠标中键 · 一键启动</span><strong>主技能 / 护盾组合</strong></div>
-        </div>
-        <div id="demo-druid" class="macro-preview" role="tabpanel" aria-labelledby="tab-druid" tabindex="0" hidden>
-          <div class="macro-row"><span>F1</span><strong>交互</strong><em>循环连按</em></div>
-          <div class="macro-row"><span>F2</span><strong>风暴技能</strong><em>自动按住</em></div>
-          <div class="macro-row"><span>F4</span><strong>辅助技能</strong><em>循环连按</em></div>
-          <div class="demo-launch"><span>鼠标中键 · 一键启动</span><strong>风暴技能 / 辅助技能</strong></div>
-        </div>
-        <p class="demo-caption">点击角色标签查看示例。实际宏和快捷键由你自行配置。</p>
       </div>
+      <figure class="screen">
+        <a id="full" href="assets/workspace.webp" aria-label="查看当前截图原图"><img id="preview" width="1600" height="1088" src="assets/workspace.webp" alt="主窗口里有三个独立的角色方案，当前在用的是电球法师"></a>
+        <figcaption>Rust 桌面版 · 示例方案 <a id="enlarge" href="assets/workspace.webp">查看原图 ↗</a></figcaption>
+      </figure>
     </section>
-
-    <section id="profiles" class="section profile-intro">
-      <div class="section-heading">
-        <p class="eyebrow">New in v1.7</p>
-        <h2>每个角色，有自己的一页配置</h2>
-        <p>宏不用堆在同一页，切换角色也不必重新勾选一键启动。</p>
-      </div>
-      <div class="feature-grid">
-        <article><span class="feature-number">01</span><h3>直接新建，随时改名</h3><p>点击“新建”就得到空白的“配置 1、配置 2……”。可以重命名为角色或玩法，也可以删除不再使用的配置。</p></article>
-        <article><span class="feature-number">02</span><h3>宏和一键启动各自保存</h3><p>每个 Profile 有自己的宏、录制内容、一键启动快捷键和勾选项。不同 Profile 可以使用相同的宏名称和快捷键。</p></article>
-        <article><span class="feature-number">03</span><h3>点击切换，自动保存</h3><p>切换时保存当前编辑并应用目标配置，重启恢复上次选中项。切换会先停止宏并释放按键，回到游戏后再用快捷键启动。</p></article>
-      </div>
-      <p class="section-note">浮层、窗口匹配和录制快捷键为公共设置。旧配置会自动迁移到“默认配置”；新建 Profile 从空白开始。</p>
-    </section>
-
-    <section id="features" class="section">
-      <div class="section-heading"><p class="eyebrow">Features</p><h2>减少长按和重复按键</h2><p>按一次开启，再按一次关闭。按你的习惯配置动作与快捷键。</p></div>
-      <div class="feature-grid">
-        <article><h3>自动按住</h3><p>最多设置 4 个按键槽位，同时按住其中所有非空按键，再按一次开关键全部释放。支持键盘和鼠标左键、右键、中键。</p></article>
-        <article><h3>循环连按</h3><p>按 4 个槽位的顺序循环短按并跳过空槽位。间隔默认 100ms，可手动调整，最低 1ms；实际时序受系统和游戏影响。</p></article>
-        <article><h3>录制回放</h3><p>在游戏内按 F12 开始倒计时，再按一次结束录制。支持执行一次或循环回放，记录鼠标点击落点，不录制移动轨迹。</p></article>
-        <article><h3>一键启动</h3><p>用一个快捷键控制选中的一组宏，可添加多组并单独启用。每个 Profile 独立保存这些组合，取消勾选也会正确保留。</p></article>
-        <article><h3>游戏内状态浮层</h3><p>显示当前 Profile 的宏名称、开关键、开关状态和录制进度。从游戏窗口左上方显示，鼠标穿透，接近时自动避让。</p></article>
-        <article><h3>窗口限定与托盘运行</h3><p>切出游戏会停止宏并释放输入，切回后不会自动恢复。配置好后可隐藏到托盘，退出时清理按住的鼠标和键盘状态。</p></article>
-      </div>
-    </section>
-
-    <section id="screenshots" class="section screenshots">
-      <div class="section-heading"><p class="eyebrow">Screenshots</p><h2>公共设置在外，角色配置在内</h2><p>Profile 中只保留宏配置和一键启动；内容较多时可以滚动，公共设置、支持入口和保存按钮保持可见。</p></div>
-      <div class="shot-grid">
-        <figure class="config-shot"><a href="assets/config-window.png" aria-label="查看完整配置界面截图"><img src="assets/config-window.png" alt="D4Helper v1.7.0 配置界面：上方公共设置，中间 Profile 标签、宏配置和一键启动，下方支持与反馈" loading="lazy" width="1177" height="919"></a><figcaption>v1.7.0 配置界面。点击截图可查看原图。</figcaption></figure>
-        <figure class="overlay-shot"><img src="assets/overlay.png" alt="游戏内状态浮层，显示宏开关键、名称和开关状态" loading="lazy" width="252" height="148"><figcaption>只显示当前配置的宏状态。浮层透明度和鼠标避让可在“高级设置”中调整。</figcaption></figure>
-      </div>
-    </section>
-
-    <section id="usage" class="section usage">
-      <div class="section-heading"><p class="eyebrow">Quick start</p><h2>从默认配置开始，再为角色建一页</h2></div>
-      <ol class="steps">
-        <li><span>1</span><div><h3>解压并运行</h3><p>解压下载包，运行 D4Helper.exe。默认已匹配暗黑 4；需要调整时打开“高级设置 → 窗口匹配”。</p></div></li>
-        <li><span>2</span><div><h3>准备角色 Profile</h3><p>可以直接试用“默认配置”，或点击“新建”创建空白页，再用“重命名”改成自己的角色或玩法。</p></div></li>
-        <li><span>3</span><div><h3>设置宏和一键启动</h3><p>添加宏并选择动作、槽位和间隔。点“录”绑定按键，点“选”选择常用键；在“一键启动”中勾选要控制的宏。</p></div></li>
-        <li><span>4</span><div><h3>保存并回到游戏</h3><p>点击“保存并应用”，回到暗黑 4 使用快捷键。以后点击标签切换整套配置，切换时会自动保存当前编辑。</p></div></li>
+    <section class="guide" id="start"><div class="wrap section">
+      <p class="eyebrow">快速上手</p><h2>从自动按 F 开始</h2>
+      <ol>
+        <li><h3>解压并打开助手</h3><p>将压缩包解压到独立文件夹，双击 <code>D4Helper.exe</code>。首次打开会看到「入门示例」，三个快捷键都处于停用状态。</p></li>
+        <li><h3>预览「自动连按 F」</h3><p>找到第一行 <kbd>F1</kbd>，点「预览」检查节奏。确认后打开右侧开关。想换启动键，直接点金色键帽。</p></li>
+        <li><h3>回到暗黑 4</h3><p>按 <kbd>F1</kbd> 开始连按，再按一次停止。切出游戏默认停止全部动作，切回来直接按启动键即可。</p></li>
       </ol>
-    </section>
-
-    <section class="section details" aria-label="默认配置与使用说明">
-      <div class="detail-card"><h2>默认配置快捷键</h2><ul>
-        <li><strong>F1</strong><span>交互，每 100ms 短按 F</span></li>
-        <li><strong>F2</strong><span>右键连点，间隔 100ms</span></li>
-        <li><strong>F3</strong><span>旋风斩，自动按住右键</span></li>
-        <li><strong>F4</strong><span>增益技能，循环 2 → 1 → 3 → 4</span></li>
-        <li><strong>F5</strong><span>大招，每 1000ms 短按左键</span></li>
-        <li><strong>鼠标中键</strong><span>一键开关 F1、F3、F4、F5 对应的宏</span></li>
-        <li><strong>F12</strong><span>开始或结束游戏内录制</span></li>
-      </ul></div>
-      <div class="detail-card"><h2>使用前了解</h2><ul>
-        <li><strong>已有配置</strong><span>默认按键仅适用于初始配置，你已有的设置会保留。</span></li>
-        <li><strong>切换配置</strong><span>只切换设置，宏需要通过快捷键重新启动。</span></li>
-        <li><strong>录制内容</strong><span>保存到录制时的 Profile，新增录制宏需要手动勾选启用。</span></li>
-        <li><strong>鼠标避让</strong><span>默认 72 像素，可调整为 16–400 像素或关闭。</span></li>
-        <li><strong>输入间隔</strong><span>原生输入内核支持最低 1ms 的调度目标，建议先从 100ms 试用。</span></li>
-        <li><strong>运行权限</strong><span>游戏以管理员权限运行时，D4Helper 也需要相同权限。</span></li>
-      </ul></div>
-    </section>
-
-    <section id="download" class="section download">
-      <div><p class="eyebrow">Download · v1.7.0</p><h2>下载、解压，开始配置</h2><p>发布包包含 <code>D4Helper.exe</code>、<code>config.json</code> 和 <code>VERSION</code>。国内加速使用第三方 GitHub 代理，无法访问时请使用 GitHub Release。</p><p>升级前退出旧程序，并保留自己的 <code>config.json</code>，不要用压缩包中的初始配置覆盖它。</p></div>
-      <div class="download-actions">
-        <a class="button primary" href="https://gh-proxy.com/https://github.com/indiefun/d4-helper/releases/latest/download/D4Helper-windows-latest.zip">国内加速下载</a>
-        <a class="button secondary" href="https://github.com/indiefun/d4-helper/releases/latest">GitHub Release</a>
-        <a class="button secondary" href="https://github.com/indiefun/d4-helper/blob/master/README.md">完整使用说明</a>
+      <div class="keys"><strong>默认快捷键</strong><span><kbd>F12</kbd> 录制 / 结束</span><span><kbd>F11</kbd> 锁窗 / 解锁</span><span><kbd>Pause</kbd> 停止全部并解锁</span></div>
+    </div></section>
+    <section id="faq" class="wrap section faq">
+      <div><p class="eyebrow">使用帮助</p><h2>常见问题</h2></div>
+      <div>
+        <details><summary>旧版配置可以继续用吗？</summary><p>Rust 版升级前先退出助手并备份 <code>desk.json</code>。下载下方的「仅更新程序」并替换同名 EXE。整包内含演示配置，直接覆盖解压会替换个人方案。早期 Python 版的 <code>config.json</code> 请单独保留，不能直接改名使用。部分 schema 4 工作区可用「导入方案」读取。</p></details>
+        <details><summary>录好的动作怎么循环播放？</summary><p>录制结果在当前方案顶部，默认停用。展开它，选「循环播放」，设置「每轮后等」的时间，再打开右侧开关。游戏里按启动键开始，再按一次停止。</p></details>
+        <details><summary>为什么切出游戏就停了？</summary><p>助手默认在游戏失去焦点时松开按键，避免误操作其他窗口。想防止意外切出，可在游戏里按 F11 锁窗。浮窗右侧会提示当前可用的锁窗或解锁键。切回前助手会停发动作，2 秒内切不回就停止并解锁。主动切走前先按 F11 解锁。</p></details>
+        <details><summary>关掉编辑窗口还能用吗？</summary><p>可以。点右上角 × 或「收起到托盘」会关闭编辑器，保留后台服务。双击托盘图标重新打开，右键菜单可以完全退出。</p></details>
+        <details><summary>怎么反馈问题或交流方案？</summary><p>加入 QQ 交流群 <strong>958154728</strong>，或在 <a href="https://github.com/indiefun/d4-helper/issues">GitHub Issues</a> 提交问题。请附上版本号和复现步骤。<a href="assets/donate.jpg">自愿打赏支持项目</a></p></details>
       </div>
     </section>
-
-    <section class="section updates">
-      <div class="section-heading"><p class="eyebrow">Release notes</p><h2>这两个版本，改了什么</h2></div>
-      <div class="update-grid">
-        <article><p class="release-version">v1.7.0 <span>本次更新</span></p><h3>加入角色 Profile</h3><p>独立保存宏和一键启动，切换自动保存，重启恢复选中项。公共设置移出标签内容，长列表支持滚动；修复一键启动勾选恢复的问题。</p></article>
-        <article><p class="release-version">v1.6.0</p><h3>精简界面，更新输入内核</h3><p>移除路线地图、浮层拖动和布局编辑快捷键，F10、F11 可自由绑定宏。加入原生高精度输入内核和鼠标避让，状态浮层从游戏窗口左上方显示。</p></article>
-      </div>
-    </section>
-
-    <section class="section donate">
-      <div class="donate-copy"><p class="eyebrow">Support</p><h2>反馈问题，交流配置</h2><p>QQ 交流群：<strong>958154728</strong>。欢迎反馈问题、提出建议，分享自己的角色配置。</p><p>如果工具帮你减少了重复操作，也可以扫码支持维护。打赏完全自愿，所有功能均可免费使用。</p></div>
-      <figure class="donate-code"><img src="assets/donate.jpg" alt="自愿打赏二维码" loading="lazy" width="170" height="170"><figcaption>支持 D4Helper</figcaption></figure>
-    </section>
+    <section id="download" class="download"><div class="wrap">
+      <div><p class="eyebrow">Windows x64 · Rust 版</p><h2>下载 D4 Helper</h2><p>新用户下载便携包。已在使用 Rust 版？退出助手后只替换 EXE，保留自己的 desk.json。</p></div>
+      <div class="links"><a class="button" href="https://github.com/indiefun/d4-helper/releases/download/v2.0.0/D4Helper.zip">下载 D4Helper.zip ↓</a>
+        <a class="upgrade" href="https://github.com/indiefun/d4-helper/releases/download/v2.0.0/D4Helper.exe">仅更新程序 · 保留配置 ↓</a>
+        <a href="https://github.com/indiefun/d4-helper/releases/tag/v2.0.0">查看发布说明 ↗</a>
+        <a href="https://gh-proxy.com/https://github.com/indiefun/d4-helper/releases/download/v2.0.0/D4Helper.zip">国内加速下载（第三方）↗</a></div>
+    </div></section>
   </main>
-
-  <footer class="footer"><p>D4Helper · Windows · MIT License。本工具与 Blizzard Entertainment 无关联。</p><a href="https://github.com/indiefun/d4-helper">GitHub 源码</a></footer>
+  <footer class="wrap"><p>D4 Helper · MIT License · 独立开源项目，与 Blizzard Entertainment 无关联。</p><a href="#top">回到顶部 ↑</a></footer>
 </body>
 </html>

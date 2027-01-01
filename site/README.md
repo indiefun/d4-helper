@@ -1,45 +1,14 @@
-# D4Helper 静态展示页
+# D4 Helper 静态站点
 
-这个目录是纯静态页面，可以部署到 Cloudflare Workers 或 Cloudflare Pages，无需构建。
+根目录 `wrangler.jsonc` 指向 `site/`。页面和截图随仓库发布，不需要构建前端或加载远程字体。可直接用浏览器打开 `site/index.html`。禁用脚本时，功能列表中的链接仍可打开完整截图。
 
-## Cloudflare Workers Builds
+## 发布检查
 
-仓库根目录的 `wrangler.jsonc` 将 `site/` 配置为静态资源目录，不需要 Worker 脚本入口。
+1. 用空白工作区或演示方案更新 `assets/workspace.webp`、`assets/sequence.webp`、`assets/recording.webp` 和 `assets/overlay.png`。不要使用个人方案、游戏截图或用户数据。
+2. 更新 `index.html` 中的版本、GitHub 下载地址、第三方加速地址和发布说明链接。使用明确的版本标签，避免预发布时下载到旧正式版。同步更新根目录 `RELEASE_NOTES.md`。
+3. 在仓库根目录运行 `./tools/check-release.ps1`，检查资源引用、版本和下载文件名。用 `npx wrangler deploy --dry-run --outdir target/site-check` 检查部署包。
+4. 先确认对应 GitHub Release 的 `D4Helper.zip` 和 `D4Helper.exe` 均可下载，再发布站点。不要把 `dist/` 或整个仓库设为静态资源目录。
 
-- Root directory：仓库根目录，留空或 `/`，不要设为 `site`
-- Build command：留空
-- Deploy command：`npx wrangler deploy`
-- 非生产分支的版本上传命令：`npx wrangler versions upload`
-- 构建环境变量：`SKIP_DEPENDENCY_INSTALL=true`，跳过根目录中旧版桌面程序的 Python 依赖安装
+## Cloudflare
 
-`wrangler deploy` 会发布并启用新版本；`wrangler versions upload` 只上传版本，不会切换生产流量。
-
-如果日志出现 `Missing entry-point to Worker script or to assets directory`，请确认部署分支包含根目录的 `wrangler.jsonc`，且 Root directory 指向仓库根目录。
-
-本地验证部署配置（不上传）：
-
-```powershell
-npx wrangler deploy --dry-run
-```
-
-## Cloudflare Pages
-
-- Build command：留空
-- Build output directory：`site`
-- Root directory：留空，或保持仓库根目录
-
-页面入口：
-
-```text
-site/index.html
-```
-
-资源文件：
-
-```text
-site/assets/
-```
-
-`index.html` 包含当前版本功能、Profile 切换示例、截图和使用说明，`script.js` 仅用于切换示例标签，不保存用户配置。页面无需构建工具，也不依赖外部脚本或字体。
-
-发布版本时同步更新页面中的版本号、更新说明和 `assets/config-window.png`、`assets/overlay.png`，截图与 `docs/images/` 保持一致。下载入口使用固定的 `D4Helper-windows-latest.zip`，跟随 GitHub 最新正式版。
+Workers Builds 保持仓库根目录为工作目录，构建命令留空。生产部署命令为 `npx wrangler deploy`，预览分支可用 `npx wrangler versions upload`。Cloudflare Pages 直接选择 `site` 作为输出目录即可。
