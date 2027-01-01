@@ -22,27 +22,21 @@ fn run() -> Result<()> {
         return win::quit_for_update();
     }
     if has("--default") {
-        if path.exists() {
-            return Err("已存在配置，拒绝覆盖".into());
-        }
-        return Desk::starter().save(&path);
+        return Desk::starter().create(&path);
     }
     if let Some(source) = arg("--migrate") {
         if path.exists() {
             return Err("配置已存在，拒绝覆盖".into());
         }
         let d = import::import(&read(Path::new(source))?)?;
-        d.save(&path)?;
+        d.create(&path)?;
         if Desk::read(&path)? != d {
             return Err("迁移复核失败".into());
         }
         return Ok(());
     }
-    if !path.exists() && !has("--check") {
-        Desk::starter().save(&path)?
-    }
-    let d = Desk::read(&path)?;
     if let Some(report) = arg("--check") {
+        let d = Desk::read(&path)?;
         let mut e = engine::Engine::new(d.clone());
         e.focus(true);
         let mut events = vec![];
@@ -77,6 +71,7 @@ fn run() -> Result<()> {
         });
         return write(Path::new(report), &serde_json::to_vec(&result).unwrap());
     }
+    let d = Desk::open_or_create(&path)?;
     if let Some(id) = arg("--editor") {
         return ui::open(
             path,

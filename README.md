@@ -8,7 +8,7 @@ Windows 键鼠助手，适合减少《暗黑破坏神 IV》里的重复按键和
 
 ## 开始使用
 
-1. 在 [GitHub Releases](https://github.com/indiefun/d4-helper/releases) 下载 `D4Helper.zip`，解压到独立目录，双击 `D4Helper.exe`。初始方案「入门示例」包含 F1 自动连按 F、F2 持续按住右键和 F3 顺序按 2、3、4。三项默认停用。
+1. 在 [GitHub Releases](https://github.com/indiefun/d4-helper/releases) 下载 `D4Helper.exe`，放到有写入权限的文件夹中，双击运行。初始方案「入门示例」包含 F1 自动连按 F、F2 持续按住右键和 F3 顺序按 2、3、4。三项默认停用。
 2. 选择一个示例，点金色键帽改名或换键，点动作行修改节奏。也可点「添加快捷键」自行创建。
 3. 点击「预览」检查效果，满意后打开右侧开关。预览只在编辑器里显示，短周期会放慢，按 Esc 结束。游戏中只会应用已启用方案和已开启的快捷键。
 4. 确认顶部游戏进程。默认匹配 `Diablo IV.exe`。窗口标题可留空，填写后需同时匹配进程和标题。点击顶部「方案设置」可以修改。
@@ -74,11 +74,11 @@ Windows 键鼠助手，适合减少《暗黑破坏神 IV》里的重复按键和
 
 ## 配置和兼容性
 
-当前配置在程序旁的 `desk.json`，以 UTF-8 JSON 保存。便携包只带一个入门演示方案。新建方案仍为空白。保存前校验快捷键和时间，使用临时文件原子替换，关闭弹窗可放弃编辑。
+当前配置在程序旁的 `desk.json`，以 UTF-8 JSON 保存。程序启动时仅在找不到 `desk.json` 时自动创建入门示例。已有配置即使无法读取或格式错误也不会被重置。新建方案仍为空白。保存前校验快捷键和时间，使用临时文件原子替换，关闭弹窗可放弃编辑。
 
 可通过「导入方案」读取支持的旧 schema 4 结构。完整迁移多套方案时，用 `D4Helper.exe --migrate 旧工作区.json --config 新文件.json`，目标必须尚不存在。支持顺序按键、等待、有限重复展开、独立持续分支、持续按住。无法表示的图结构、坐标移动等会报错。旧版导入暂不转换鼠标路径。Rust 版支持自身录制的轨迹，不包含旧版节点画布或自动更新。早期 Python 版的 `config.json` 格式不同，请单独备份，不能直接替换 `desk.json`。
 
-升级 Rust 版时请先退出助手并备份 `desk.json`，单独下载 `D4Helper.exe` 并替换原程序。便携包的 `desk.json` 仅供首次使用，切勿覆盖已有配置。
+升级 Rust 版时，右键托盘图标选择「退出助手」，下载新版 `D4Helper.exe` 并替换原目录中的同名程序，保留 `desk.json`。如果更换文件夹，请把 `desk.json` 一起复制过去。版本号可在「偏好设置」或 EXE 文件属性中查看，旧版留下的 `VERSION` 文件无需更新。
 
 ## 构建和验证
 
@@ -90,7 +90,7 @@ rustup component add rustfmt clippy
 ./run.ps1 -DryRun
 ```
 
-`build.ps1` 检查版本、格式、Clippy 和 Rust 测试，构建发布版并生成 `dist/rust/D4Helper.zip`，核对包内默认配置，运行不注入输入的桌面渲染测试。CI 无桌面时使用 `-SkipDesktop`。报告在 `target/smoke/`。
+`build.ps1` 检查版本、格式、Clippy 和 Rust 测试，生成 `dist/rust/D4Helper.exe`，检查内嵌版本号、独立启动、首次生成配置及替换程序保留配置，运行不注入输入的桌面渲染测试。CI 无桌面时使用 `-SkipDesktop`。报告在 `target/smoke/`。
 
 `./tools/measure.ps1` 使用配置副本检查编辑器、托盘和无输入调度。当前方案第一项需为已开启的持续连按。具体口径见 [性能记录](docs/performance.md)。[已确认的交互原型](docs/design/index.html) 可离线查看，不参与打包。
 
@@ -98,4 +98,4 @@ rustup component add rustfmt clippy
 
 - 在 `Cargo.toml`、`Cargo.lock` 的 d4helper 条目和 `VERSION` 中使用相同版本号。更新 [发布说明](RELEASE_NOTES.md) 和 [静态站点](site/README.md) 中的版本、下载地址及截图。运行 `./tools/check-release.ps1` 和 `./build.ps1` 验证。
 - 推送开发分支、提交 PR 或手动启动 Build D4Helper 时，只构建和验证。只有推送匹配 `v<VERSION>` 的标签时才创建 GitHub Release。带预发布标识的版本标记为预发布，不切换最新正式版。
-- 发布提供便携包 `D4Helper.zip` 和升级用的 `D4Helper.exe`，说明中附上两个文件的 SHA-256。工作流不上传重复的 Actions 构建产物。已存在的版本不会自动覆盖。确认 Release 附件可下载后再部署对应站点。
+- 发布只上传 `D4Helper.exe`，说明中附上该文件的 SHA-256。仓库根目录的 `VERSION` 用于构建校验。工作流不上传重复的 Actions 构建产物。已存在的版本不会自动覆盖。确认 Release 附件可下载后再部署对应站点。

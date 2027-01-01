@@ -25,7 +25,7 @@ jobs:
         with:
           persist-credentials: false
       - &build
-        name: Test Rust and verify the Windows x64 portable package
+        name: Test Rust and verify the standalone Windows x64 executable
         shell: pwsh
         run: |
           rustup toolchain install 1.94.0-x86_64-pc-windows-msvc --profile minimal --component rustfmt --component clippy
@@ -43,20 +43,18 @@ jobs:
     steps:
       - *checkout
       - *build
-      - name: Publish the verified portable package to GitHub Releases
+      - name: Publish the verified executable to GitHub Releases
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = $env:GITHUB_REF_NAME
-          $zip = 'dist/rust/D4Helper.zip'
           $exe = 'dist/rust/D4Helper.exe'
           $notes = Join-Path $env:RUNNER_TEMP 'release.md'
-          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
           $exeHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
           $body = Get-Content -LiteralPath RELEASE_NOTES.md -Raw -Encoding utf8
-          Set-Content -LiteralPath $notes -Value "$body`n`n### SHA-256`n`n- ``D4Helper.zip``  ``$hash```n- ``D4Helper.exe``  ``$exeHash``" -Encoding utf8
+          Set-Content -LiteralPath $notes -Value "$body`n`n### SHA-256`n`n``D4Helper.exe``  ``$exeHash``" -Encoding utf8
           $flags = @('--latest')
           if ($tag.Contains('-')) { $flags = @('--prerelease', '--latest=false') }
-          gh release create $tag $zip $exe --repo $env:GITHUB_REPOSITORY --verify-tag --title "D4 Helper $tag" --notes-file $notes @flags
+          gh release create $tag $exe --repo $env:GITHUB_REPOSITORY --verify-tag --title "D4 Helper $tag" --notes-file $notes @flags
           if ($LASTEXITCODE) { throw 'Release publication failed' }

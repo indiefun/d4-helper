@@ -531,7 +531,7 @@ impl Row {
     }
 }
 impl Desk {
-    /// Only for first launch and the portable package. New user plans stay empty.
+    /// Generated on first launch only. New user plans stay empty.
     pub fn starter() -> Self {
         let mut desk = Self::default();
         let plan = &mut desk.plans[0];
@@ -664,12 +664,27 @@ impl Desk {
         d.validate()?;
         Ok(d)
     }
-    pub fn save(&self, path: &Path) -> Result<()> {
+    pub fn open_or_create(path: &Path) -> Result<Self> {
+        if !path.try_exists().map_err(|e| e.to_string())? {
+            // A concurrent first launch may finish between the check and rename.
+            if let Err(err) = Self::starter().create(path)
+                && !path.try_exists().map_err(|e| e.to_string())?
+            {
+                return Err(err);
+            }
+        }
+        // Never try to repair unreadable or invalid user data by resetting it.
+        Self::read(path)
+    }
+    fn encode(&self) -> Result<Vec<u8>> {
         self.validate()?;
-        write(
-            path,
-            &serde_json::to_vec_pretty(self).map_err(|e| e.to_string())?,
-        )
+        serde_json::to_vec_pretty(self).map_err(|e| e.to_string())
+    }
+    pub fn create(&self, path: &Path) -> Result<()> {
+        write_atomic(path, &self.encode()?, false)
+    }
+    pub fn save(&self, path: &Path) -> Result<()> {
+        write(path, &self.encode()?)
     }
 }
 pub fn read(path: &Path) -> Result<String> {
@@ -681,26 +696,41 @@ pub fn read(path: &Path) -> Result<String> {
         .map_err(|e| e.to_string())
 }
 pub fn write(path: &Path, bytes: &[u8]) -> Result<()> {
+    write_atomic(path, bytes, true)
+}
+fn write_atomic(path: &Path, bytes: &[u8], replace: bool) -> Result<()> {
     use std::io::Write;
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
     if bytes.len() > 8 * 1024 * 1024 {
         return Err("配置超过 8 MiB".into());
     }
-    let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
+    let tmp = path.with_extension(format!(
+        "{}.{}.tmp",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
     let wide = |p: &Path| p.as_os_str().encode_wide().chain([0]).collect::<Vec<_>>();
-    let mut file = fs::File::create(&tmp).map_err(|e| e.to_string())?;
-    file.write_all(bytes)
-        .and_then(|_| file.sync_all())
-        .map_err(|e| e.to_string())?;
+    let mut file = fs::File::create_new(&tmp).map_err(|e| e.to_string())?;
+    let result = file.write_all(bytes).and_then(|_| file.sync_all());
     drop(file);
-    if unsafe {
-        MoveFileExW(
-            wide(&tmp).as_ptr(),
-            wide(path).as_ptr(),
-            MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
-        )
-    } == 0
-    {
-        return Err(std::io::Error::last_os_error().to_string());
+    let flags = if replace {
+        MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH
+    } else {
+        MOVEFILE_WRITE_THROUGH
+    };
+    let result = result.and_then(|_| {
+        if unsafe { MoveFileExW(wide(&tmp).as_ptr(), wide(path).as_ptr(), flags) } == 0 {
+            return Err(std::io::Error::last_os_error());
+        }
+        Ok(())
+    });
+    if let Err(err) = result {
+        let _ = fs::remove_file(&tmp);
+        if !replace && err.kind() == std::io::ErrorKind::AlreadyExists {
+            return Err("已存在配置，拒绝覆盖".into());
+        }
+        return Err(err.to_string());
     }
     Ok(())
 }
@@ -708,6 +738,27 @@ pub fn write(path: &Path, bytes: &[u8]) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn first_start_creates_once_and_never_resets_an_existing_workspace() {
+        let dir = Path::new("target/verification/startup").join(std::process::id().to_string());
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("desk.json");
+        assert_eq!(Desk::open_or_create(&path).unwrap(), Desk::starter());
+        assert_eq!(Desk::read(&path).unwrap(), Desk::starter());
+        let custom = Desk::default();
+        custom.save(&path).unwrap();
+        let original = fs::read(&path).unwrap();
+        assert!(Desk::starter().create(&path).is_err());
+        assert_eq!(Desk::open_or_create(&path).unwrap(), custom);
+        assert_eq!(fs::read(&path).unwrap(), original);
+        for invalid in ["", "{broken", "{}"] {
+            fs::write(&path, invalid).unwrap();
+            assert!(Desk::open_or_create(&path).is_err());
+            assert_eq!(fs::read_to_string(&path).unwrap(), invalid);
+        }
+        fs::remove_file(&path).unwrap();
+        fs::remove_dir(&dir).unwrap();
+    }
     #[test]
     fn starter_examples_are_opt_in_and_new_plans_stay_blank() {
         let d = Desk::starter();
