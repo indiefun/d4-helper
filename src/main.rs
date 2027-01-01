@@ -4,6 +4,7 @@ mod import;
 mod model;
 mod overlay;
 mod ui;
+mod update;
 mod win;
 use model::*;
 use std::path::{Path, PathBuf};

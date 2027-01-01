@@ -324,11 +324,12 @@ checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
 name = "d4helper"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "eframe",
  "image",
  "rfd",
+ "semver",
  "serde",
  "serde_json",
  "windows-sys 0.61.2",

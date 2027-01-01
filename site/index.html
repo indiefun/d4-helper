@@ -31,10 +31,10 @@
         <h1 id="headline">重复的按键，<br><em>交给一个快捷键。</em></h1>
         <p class="lead">连按交互键、按住鼠标右键，或录下一整套连招。<br>回到游戏，按一次开始，再按一次停止循环。</p>
         <div class="actions">
-          <a class="button" href="https://github.com/indiefun/d4-helper/releases/download/v2.0.1/D4Helper.exe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 Windows 版</a>
+          <a class="button" href="https://github.com/indiefun/d4-helper/releases/download/v2.0.2/D4Helper.exe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 Windows 版</a>
           <a class="secondary" href="#start">第一次使用 <span>↓</span></a>
         </div>
-        <p class="version">Rust 版 · <span>v2.0.1</span>　/　免费开源　/　单文件免安装</p>
+        <p class="version">Rust 版 · <span>v2.0.2</span>　/　免费开源　/　单文件免安装</p>
       </div>
       <figure class="hud">
         <img src="assets/overlay.png" width="488" height="228" alt="电球法师方案中，F1 自动交互正在运行，中键持续按住处于待命状态，按 F11 锁窗">
@@ -67,7 +67,8 @@
     <section id="faq" class="wrap section faq">
       <div><p class="eyebrow">使用帮助</p><h2>常见问题</h2></div>
       <div>
-        <details><summary>怎么升级才能保留原来的宏？</summary><p>右键任务栏托盘图标，选择「退出助手」。下载新版 <code>D4Helper.exe</code>，替换原文件夹里的同名程序，再双击打开。保留旁边的 <code>desk.json</code>，原来的方案、快捷键和录制内容都会继续使用。旧版留下的 <code>VERSION</code> 文件可以删除，当前版本号在「偏好设置」里查看。</p></details>
+        <details><summary>怎么升级才能保留原来的宏？</summary><p>从 2.0.0 或 2.0.1 升级，请右键托盘图标选择「退出助手」，只替换原文件夹里的 <code>D4Helper.exe</code>，保留旁边的 <code>desk.json</code>。旧版留下的 <code>VERSION</code> 文件可以删除。</p><p>从 2.0.2 起，看到主界面右上方的「发现新版」后，点开并选择「更新并重启」。助手会校验下载文件并保留方案、宏和快捷键。若新版启动失败，助手会尝试恢复原版本。</p></details>
+        <details><summary>会在游戏时突然更新吗？</summary><p>不会。助手启动时在后台检查正式版，每 24 小时最多自动检查一次。只有点击「更新并重启」才会下载。下载时切回游戏，回来后再点「现在重启」。也可以在「偏好设置」里点「检查更新」。如果下载慢，可点「取消下载」，勾选「使用加速下载」后重试。如果无法检查版本，可在下方手动下载。</p></details>
         <details><summary>换了文件夹，为什么只看到入门示例？</summary><p>助手会读取程序旁边的 <code>desk.json</code>。如果新目录里没有这个文件，助手就会生成入门示例。请退出助手，将新版程序放回原目录，或把原来的配置一起复制过去。早期 Python 版的 <code>config.json</code> 格式不同，请单独保留。</p></details>
         <details><summary>录好的动作怎么循环播放？</summary><p>录制结果在当前方案顶部，默认停用。展开它，选「循环播放」，设置「每轮后等」的时间，再打开右侧开关。游戏里按启动键开始，再按一次停止。</p></details>
         <details><summary>为什么切出游戏就停了？</summary><p>助手默认在游戏失去焦点时松开按键，避免误操作其他窗口。想防止意外切出，可在游戏里按 F11 锁窗。浮窗右侧会提示当前可用的锁窗或解锁键。切回前助手会停发动作，2 秒内切不回就停止并解锁。主动切走前先按 F11 解锁。</p></details>
@@ -76,10 +77,10 @@
       </div>
     </section>
     <section id="download" class="download"><div class="wrap">
-      <div><p class="eyebrow">Windows x64 · Rust 版</p><h2>下载 D4 Helper</h2><p>只需下载一个 EXE 文件，双击即可运行。<br>升级时先从托盘退出助手，再替换原目录中的 EXE，保留 <code>desk.json</code>。</p></div>
-      <div class="links"><a class="button" href="https://github.com/indiefun/d4-helper/releases/download/v2.0.1/D4Helper.exe">下载 D4Helper.exe ↓</a>
-        <a href="https://github.com/indiefun/d4-helper/releases/tag/v2.0.1">查看发布说明 ↗</a>
-        <a href="https://gh-proxy.com/https://github.com/indiefun/d4-helper/releases/download/v2.0.1/D4Helper.exe">国内加速下载（第三方）↗</a></div>
+      <div><p class="eyebrow">Windows x64 · Rust 版</p><h2>下载 D4 Helper</h2><p>只需下载一个 EXE 文件，双击即可运行。<br>2.0.0 和 2.0.1 用户请从托盘退出助手，只替换 EXE，保留 <code>desk.json</code>。<br>从 2.0.2 起，后续新版可在助手内一键更新。</p></div>
+      <div class="links"><a class="button" href="https://github.com/indiefun/d4-helper/releases/download/v2.0.2/D4Helper.exe">下载 D4Helper.exe ↓</a>
+        <a href="https://github.com/indiefun/d4-helper/releases/tag/v2.0.2">查看发布说明 ↗</a>
+        <a href="https://gh-proxy.com/https://github.com/indiefun/d4-helper/releases/download/v2.0.2/D4Helper.exe">国内加速下载（第三方）↗</a></div>
     </div></section>
   </main>
   <footer class="wrap"><p>D4 Helper · MIT License · 独立开源项目，与 Blizzard Entertainment 无关联。</p><a href="#top">回到顶部 ↑</a></footer>

@@ -1,4 +1,4 @@
-use crate::{model::*, win};
+use crate::{model::*, update, win};
 use eframe::egui::*;
 use std::{
     collections::HashSet,
@@ -329,6 +329,7 @@ enum Page {
     Plan,
     New,
     Settings,
+    Update,
     Help,
     Support,
     Track,
@@ -370,6 +371,9 @@ enum Capture {
     Record,
 }
 struct App {
+    updates: update::Updates,
+    install_when_ready: bool,
+    first_frame: bool,
     path: PathBuf,
     desk: Desk,
     plan: usize,
@@ -805,6 +809,16 @@ impl App {
             )
         {
             *out = Some(Cmd::Activate);
+        }
+        if let Some(version) = &self.updates.available
+            && button(
+                u,
+                rect(r.right() - 170., y + 20., 148., 32.),
+                &format!("发现新版 v{}", short(version, 12)),
+                5,
+            )
+        {
+            *out = Some(Cmd::Page(Page::Update));
         }
         let target = hit(u, rect(x, y + 22., 240., 30.));
         let col = if target.hovered() { GOLD } else { MUTED };
@@ -2170,6 +2184,7 @@ impl App {
             Page::Track => "鼠标轨迹",
             Page::Point => "移动鼠标",
             Page::Settings => "偏好设置",
+            Page::Update => "软件更新",
             Page::Plan => "管理方案",
             Page::New => "新建方案",
             Page::Presets => "你想让助手做什么？",
@@ -2215,7 +2230,10 @@ impl App {
 
             let mut ok = "保存";
             let mut danger = None;
-            let info = matches!(page, Page::Help | Page::Support | Page::Presets);
+            let info = matches!(
+                page,
+                Page::Help | Page::Support | Page::Presets | Page::Update
+            );
             let mut target = pos;
 
             let area = ScrollArea::vertical()
@@ -2280,6 +2298,32 @@ impl App {
                         }
                     }
                     Page::Settings => {
+                        u.horizontal(|u| {
+                            u.label(format!("D4 Helper    v{}", update::CURRENT));
+                            if self.updates.available.is_some() {
+                                if u.add_enabled(self.desk == self.edit, Button::new("查看新版"))
+                                    .on_disabled_hover_text("请先保存设置")
+                                    .clicked()
+                                {
+                                    next = Some(Page::Update);
+                                }
+                            } else if u
+                                .add_enabled(
+                                    !self.updates.busy() && !self.dry,
+                                    Button::new("检查更新"),
+                                )
+                                .clicked()
+                            {
+                                self.updates.start(ctx, true, false);
+                            }
+                            if !self.updates.error && self.updates.available.is_none() {
+                                u.colored_label(MUTED, &self.updates.status);
+                            }
+                        });
+                        if self.updates.error {
+                            u.colored_label(WARN, &self.updates.status);
+                        }
+                        u.separator();
                         u.colored_label(GOLD, "游戏浮窗");
                         u.checkbox(&mut self.edit.overlay, "显示方案名、锁窗提示和快捷键状态");
                         u.add_enabled_ui(self.edit.overlay, |u| {
@@ -2316,9 +2360,39 @@ impl App {
                         u.colored_label(MUTED, "立即停止所有宏并解锁。下次直接按快捷键就能启动。");
                         u.separator();
                         u.label("关闭窗口后助手仍在运行。双击托盘图标可重新打开。");
-                        u.small(format!("D4 Helper    v{}", env!("CARGO_PKG_VERSION")));
                         if u.button("停止所有动作并退出").clicked() {
                             cmd = Some(Cmd::Exit)
+                        }
+                    }
+                    Page::Update => {
+                        let version = self.updates.available.as_deref().unwrap_or(update::CURRENT);
+                        u.horizontal(|u| {
+                            if self.updates.available.is_some() {
+                                u.colored_label(GOLD, format!("新版 v{version}"));
+                            }
+                            u.colored_label(MUTED, format!("当前 v{}", update::CURRENT));
+                            u.hyperlink_to("查看发布说明", update::RELEASES);
+                        });
+                        if self.updates.available.is_some() {
+                            u.label("更新会停止所有动作并重启助手，保留你的方案、宏和快捷键。");
+                            if !self.updates.busy() && self.updates.ready.is_none() {
+                                u.checkbox(
+                                    &mut self.updates.mirror,
+                                    "使用加速下载（第三方 gh-proxy.com）",
+                                )
+                                .on_hover_text(
+                                    "仅用于下载程序，文件仍按 GitHub 发布的 SHA-256 校验。",
+                                );
+                            }
+                        }
+                        if let Some(percent) = self.updates.progress {
+                            u.add(ProgressBar::new(percent as f32 / 100.).fill(GOLD));
+                        }
+                        if !self.updates.status.is_empty() {
+                            u.colored_label(
+                                if self.updates.error { WARN } else { MUTED },
+                                &self.updates.status,
+                            );
                         }
                     }
                     Page::Binding => {
@@ -2630,7 +2704,46 @@ impl App {
                     next = Some(to)
                 }
                 u.with_layout(Layout::right_to_left(Align::Center), |u| {
-                    if info {
+                    if page == Page::Update {
+                        if !self.updates.busy() && self.updates.available.is_some() {
+                            let ready = self.updates.ready.is_some();
+                            if pill(
+                                u,
+                                if ready {
+                                    "现在重启"
+                                } else {
+                                    "更新并重启"
+                                },
+                            ) && !self.dry
+                                && self.h != 0
+                            {
+                                self.install_when_ready = true;
+                                if !ready {
+                                    self.updates.start(ctx, true, true);
+                                }
+                            }
+                        }
+                        if self.updates.progress.is_some() && u.button("取消下载").clicked() {
+                            self.install_when_ready = false;
+                            self.updates.cancel_download();
+                        }
+                        if u.button(if self.updates.available.is_some() {
+                            "稍后再说"
+                        } else {
+                            "关闭"
+                        })
+                        .clicked()
+                        {
+                            close = true;
+                        }
+                        if self.updates.error
+                            && !self.updates.busy()
+                            && !self.dry
+                            && u.button("重新检查").clicked()
+                        {
+                            self.updates.start(ctx, true, false);
+                        }
+                    } else if info {
                         if pill(u, "关闭") {
                             close = true
                         }
@@ -2723,6 +2836,7 @@ impl eframe::App for App {
 }
 impl App {
     fn frame(&mut self, ctx: &Context) {
+        self.updates.poll();
         let mut command = None;
         if self.frames == 1 && self.shot.is_some() {
             match std::env::var("D4HELPER_TEST_VIEW").as_deref() {
@@ -2742,6 +2856,12 @@ impl App {
                         .find_map(|s| s.target);
                 }
                 Ok("settings") => self.show(Page::Settings),
+                Ok("update" | "badge") if self.dry => {
+                    self.updates.available = Some("2.0.3".into());
+                    if std::env::var("D4HELPER_TEST_VIEW").as_deref() == Ok("update") {
+                        self.show(Page::Update);
+                    }
+                }
                 Ok("binding") if !self.desk.current().binds.is_empty() => {
                     self.command(Cmd::Edit(0, None), ctx)
                 }
@@ -2910,6 +3030,33 @@ impl App {
         } else {
             self.dialog(ctx);
         }
+        if self.first_frame {
+            self.first_frame = false;
+            if !self.dry && self.h != 0 && self.status != 0 {
+                update::after_restart();
+            }
+        }
+        if !focused || self.dialog != Page::Update || ctx.input(|i| i.viewport().close_requested())
+        {
+            self.install_when_ready = false;
+        }
+        if self.install_when_ready
+            && !self.dry
+            && let Some(package) = self.updates.ready.take()
+        {
+            self.install_when_ready = false;
+            match update::apply(package, &self.path, self.h) {
+                Ok(()) => ctx.send_viewport_cmd(ViewportCommand::Close),
+                Err(err) if win::status(self.h) == 0 => {
+                    win::notice(&err);
+                    ctx.send_viewport_cmd(ViewportCommand::Close);
+                }
+                Err(err) => {
+                    self.updates.error = true;
+                    self.updates.status = err;
+                }
+            }
+        }
         if !self.note.is_empty()
             && self.dialog == Page::None
             && self.note_at.elapsed() < Duration::from_secs(3)
@@ -3007,7 +3154,14 @@ impl App {
         let edit = desk.clone();
         let stamp = modified(&path);
         let collapsed = (1..desk.plans[plan].binds.len()).collect();
+        let mut updates = update::Updates::default();
+        if !dry && h != 0 && shot.is_none() {
+            updates.start(ctx, false, false);
+        }
         Self {
+            updates,
+            install_when_ready: false,
+            first_frame: true,
             path,
             desk,
             plan,
@@ -3138,6 +3292,33 @@ mod tests {
         fn drop(&mut self) {
             let _ = std::fs::remove_file(&self.app.path);
         }
+    }
+    #[test]
+    fn update_badge_and_settings_open_the_same_prompt_without_changing_plans() {
+        let mut h = Harness::new();
+        let before = h.app.desk.clone();
+        h.app.updates.available = Some("2.0.3".into());
+        h.size = vec2(895., 620.);
+        h.click("发现新版 v2.0.3");
+        assert_eq!(h.app.dialog, Page::Update);
+        h.find_label("更新并重启");
+        h.click("稍后再说");
+        assert_eq!(h.app.dialog, Page::None);
+        h.size = vec2(1170., 795.);
+        h.click("偏好设置");
+        h.click("查看新版");
+        assert_eq!(h.app.dialog, Page::Update);
+        assert_eq!(before, h.app.desk);
+        assert!(!h.app.install_when_ready);
+        h.app.install_when_ready = true;
+        let _ = h.ctx.run(
+            RawInput {
+                focused: false,
+                ..Default::default()
+            },
+            |ctx| h.app.frame(ctx),
+        );
+        assert!(!h.app.install_when_ready);
     }
     #[test]
     fn export_only_viewed_plan_with_motion_and_protect_current_file() {

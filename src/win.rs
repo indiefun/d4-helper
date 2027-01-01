@@ -1052,6 +1052,9 @@ pub fn run(path: PathBuf, desk: Desk, dry: bool, tray_only: bool, bench: bool) -
         let mut config_error = false;
         let mut release_due = None;
         let mut revision = 0usize;
+        if tray_only && !dry {
+            crate::update::tray_check();
+        }
         if !tray_only {
             queue(OPEN, 0, 0)
         }
@@ -1358,6 +1361,50 @@ pub fn run(path: PathBuf, desk: Desk, dry: bool, tray_only: bool, bench: bool) -
         Ok(())
     }
 }
+// Never close another installation. Wait until hooks, pressed keys and the
+// single-instance mutex have actually been released before replacing the EXE.
+pub fn stop_for_install(hwnd: usize) -> Result<()> {
+    unsafe {
+        let h = FindWindowW(w(CLASS).as_ptr(), null());
+        if h.is_null() || h as usize != hwnd || status(hwnd) & (2 | 8) != 0 {
+            return Err("请先结束录制并解锁游戏窗口。".into());
+        }
+        let mut pid = 0;
+        GetWindowThreadProcessId(h, &mut pid);
+        let handle = OpenProcess(
+            PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SYNCHRONIZE,
+            0,
+            pid,
+        );
+        if handle.is_null() {
+            return Err("无法确认托盘进程，请重启助手。".into());
+        }
+        let mut path = [0u16; 2048];
+        let mut len = path.len() as u32;
+        let ok = QueryFullProcessImageNameW(handle, 0, path.as_mut_ptr(), &mut len) != 0
+            && same_exe(&path[..len as usize])
+            && signal(hwnd, QUIT)
+            && WaitForSingleObject(handle, 6000) == WAIT_OBJECT_0;
+        CloseHandle(handle);
+        if !ok {
+            return Err("助手未能正常退出，已取消更新。".into());
+        }
+    }
+    Ok(())
+}
+fn same_exe(path: &[u16]) -> bool {
+    let found = PathBuf::from(String::from_utf16_lossy(path)).canonicalize();
+    let current = std::env::current_exe().and_then(|p| p.canonicalize());
+    matches!((found,current),(Ok(a),Ok(b)) if a==b)
+}
+pub fn stop_replacement(pid: u32) {
+    unsafe {
+        let h = FindWindowW(w(CLASS).as_ptr(), null());
+        if !h.is_null() && window_pid(h) == pid {
+            let _ = stop_for_install(h as usize);
+        }
+    }
+}
 /// Only ask a resident instance running this exact executable to exit.
 pub fn quit_for_update() -> Result<()> {
     unsafe {
@@ -1376,12 +1423,7 @@ pub fn quit_for_update() -> Result<()> {
             let mut size = path.len() as u32;
             let ok = QueryFullProcessImageNameW(proc, 0, path.as_mut_ptr(), &mut size);
             CloseHandle(proc);
-            if ok != 0
-                && let Ok(found) =
-                    PathBuf::from(String::from_utf16_lossy(&path[..size as usize])).canonicalize()
-                && let Ok(current) = std::env::current_exe().and_then(|p| p.canonicalize())
-                && found == current
-            {
+            if ok != 0 && same_exe(&path[..size as usize]) {
                 signal(h as usize, QUIT);
             }
         }
