@@ -35,26 +35,55 @@ nav { margin-left: auto; gap: 32px; color: #d3d2cd; font-size: 15px }
 .hero::after {
   background: linear-gradient(90deg,#101316f7 3%,#111418db 26%,#12141645 59%,transparent 84%),linear-gradient(0deg,#101214d9,transparent 42%);
 }
-.intro { display: grid; grid-template-columns: 55% 45%; align-items: center; min-height: clamp(535px,43vw,660px); padding-block: 65px }
+.intro { display: grid; grid-template-columns: 55% 45%; align-items: center; min-height: clamp(520px,41vw,630px); padding-block: 58px }
 .edition, .eyebrow { color: var(--gold); font-size: 14px; font-weight: 550; letter-spacing: .07em }
 .edition { gap: 12px }
 .edition span, .eyebrow::before { content: ""; display: inline-block; width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); box-shadow: 0 0 0 3px #17191b,0 0 0 4px #d3b07988; margin: 0 4px 2px }
 .eyebrow::before { margin-right: 14px }
-h1 { font-family: 'Songti SC', 'STSong', 'SimSun', serif; font-size: clamp(44px,4.6vw,72px); line-height: 1.24; margin: 22px 0 18px; letter-spacing: -.03em; text-shadow: 0 3px 14px #0005 }
+h1 { font-family: 'Songti SC', 'STSong', 'SimSun', serif; font-size: clamp(43px,4.45vw,69px); line-height: 1.24; margin: 22px 0 18px; letter-spacing: -.03em; text-shadow: 0 3px 14px #0005 }
 em { font-style: normal; color: var(--gold) }
-.lead { font-size: clamp(16px,1.26vw,19px); line-height: 1.85; color: #dbdad4 }
+.lead { max-width: 29em; text-wrap: pretty; font-size: clamp(16px,1.26vw,19px); line-height: 1.85; color: #dbdad4 }
 .actions { gap: 28px; margin: 32px 0 13px }
 .button { display: inline-flex; justify-content: center; gap: 11px; padding: 13px 25px; background: linear-gradient(#f8d9a3,#e9bc79); color: #251c10; border-radius: 6px; font-weight: 650; line-height: 1.6; box-shadow: inset 0 1px 0 #fff7,0 5px 18px #0002 }
 .button:hover { color: #120c08; filter: brightness(1.09) }
 .secondary { font-size: 15px }
 .secondary span { color: var(--gold); margin-left: 6px }
 .version { font-size: 13px; color: #b9b5ad }
-.hud { justify-self: end; margin-top: 140px; margin-right: 5%; width: min(80%,316px) }
+.tryout { width: min(100%,368px); justify-self: end; margin: 116px 6% 0 0 }
+.hud { width: 90%; margin-inline: auto }
+.demo { --green: #72e5ad; padding: 0 12px; background: #121619f5; border: 1px solid #f2ce9259; border-radius: 16px; box-shadow: 0 22px 60px #0008, inset 0 1px 0 #ffffff0d }
+.demo-head, .demo button, .result { display: flex; align-items: center; gap: 12px }
+.demo-head, .result { justify-content: space-between; padding-inline: 10px }
+.demo-head { min-height: 57px; color: var(--gold) }
+.demo-head strong { font-size: 17px; padding-left: 10px; border-left: 3px solid; line-height: 1.1 }
+.demo-head span, .result { color: #c7c5bf; font-size: 13px }
+.demo button { width: 100%; background: #ffffff09; color: var(--ink); border: 1px solid #ffffff12; border-radius: 8px; padding: 10px 14px; cursor: pointer; font: inherit; line-height: 1.5; text-align: left }
+.demo button + button { margin-top: 6px }
+.demo button:not(.active):hover { background: #f2ce9212; border-color: #f2ce9255 }
+.demo kbd { font: 600 15px/27px 'Segoe UI', sans-serif; min-width: 43px; text-align: center; background: #3b3125; color: var(--gold); border-color: #9e7749a3 }
+.demo i { width: 36px; background: #565a60; border-radius: 12px; padding: 3px; margin-left: auto }
+.demo i::after { content: ''; display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); transition: transform .15s }
+.demo svg { color: var(--gold); margin-inline: auto 6px }
+.demo .active { background: #164330; border-color: #72e5ad55 }
+.demo .active i { background: var(--green) }
+.demo .active i::after { transform: translateX(16px); background: #0f3227 }
+.demo .active kbd { color: var(--green); background: #1a543f; border-color: #72e5ad55 }
+.result { min-height: 55px; gap: 4px }
+.output { color: var(--green); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap }
+.benefits { background: linear-gradient(100deg,#18191b,#1f1e1c 50%,#18191b) }
+.benefits .wrap { display: grid; grid-template-columns: repeat(3,1fr); padding-block: 38px }
+.benefits .wrap > div { display: grid; grid-template-columns: auto 1fr; column-gap: 18px; align-items: start }
+.benefits .wrap > div + div { border-left: 1px solid var(--line); padding-left: clamp(20px,3vw,56px) }
+.benefits svg { grid-row: span 2; width: 32px; margin-top: 2px; stroke: var(--gold); stroke-width: 1.7; fill: none; stroke-linejoin: round; stroke-linecap: round }
+.benefits h2 { margin: 0 0 5px; font-size: clamp(18px,1.5vw,22px); letter-spacing: 0 }
+.benefits p { font-size: 14px }
+.benefits a, .guide a, .download p a { color: var(--gold); text-decoration: underline; text-underline-offset: 4px }
+.benefits a { white-space: nowrap }
 .hud img { border-radius: 13px; box-shadow: 0 26px 58px #0009,0 0 0 1px #fff3 }
 figcaption { font-size: 13px; margin-top: 14px; justify-content: space-between }
-.hud figcaption { color: #e5e1d8; gap: 9px; justify-content: center; text-shadow: 0 2px 4px #000 }
-.hud i { width: 6px; height: 6px; border-radius: 50%; background: #58e29e; margin-left: 4px }
-.section { padding-block: clamp(62px,7vw,100px) }
+.hud figcaption { color: #e5e1d8; justify-content: center; text-shadow: 0 2px 4px #000 }
+
+.section { padding-block: clamp(60px,6vw,88px) }
 h2 { font-size: clamp(30px,2.7vw,42px); line-height: 1.35; font-weight: 650; letter-spacing: -.025em; margin: 12px 0 32px }
 .tour, .faq { display: grid; grid-template-columns: 34% 60%; gap: 6%; align-items: center }
 #choices a { display: grid; gap: 5px; border-left: 2px solid var(--line); padding: 14px 16px 14px 22px; transition: background .15s }
@@ -64,7 +93,9 @@ h2 { font-size: clamp(30px,2.7vw,42px); line-height: 1.35; font-weight: 650; let
 .screen img { border-radius: 12px; box-shadow: 0 20px 60px #0004,0 0 0 1px #ffffff24 }
 .screen a:focus-visible { display: block }
 .screen figcaption a, details a { color: var(--gold); text-decoration: underline; text-underline-offset: 4px }
-.guide, .download { border-block: 1px solid var(--line); background: #191b1e }
+.guide { background: linear-gradient(180deg,#15171a, #17191c) }
+.guide, .download { border-block: 1px solid var(--line) }
+.tour { border-bottom: 1px solid var(--line) }
 ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3,1fr); gap: 6%; counter-reset: steps }
 li { counter-increment: steps; border-top: 1px solid #f2ce925c; padding-top: 22px }
 li h3::before { content: '0' counter(steps); margin-right: 14px; font: italic 23px Georgia,serif; color: var(--gold) }
@@ -72,7 +103,7 @@ li p { margin-top: 8px }
 kbd,code { font-family: Consolas,monospace; color: #e8e5db }
 kbd { display: inline-block; background: #27292c; border: 1px solid #ffffff29; border-bottom-width: 2px; border-radius: 5px; font-size: 14px; line-height: 1.5; padding: 1px 7px }
 .keys { gap: 16px 40px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 28px; margin-top: 36px; color: #d2d0cd; font-size: 15px }
-.keys kbd { margin-right: 6px; color: var(--gold) }
+.keys kbd { margin-inline: 3px; color: var(--gold) }
 .faq { align-items: start }
 details { border-bottom: 1px solid var(--line) }
 summary { list-style: none; cursor: pointer; padding-block: 18px; font-size: 17px; display: flex; align-items: center; gap: 15px; justify-content: space-between }
@@ -92,9 +123,16 @@ footer a { white-space: nowrap }
   .wrap { width: 91% }
   .bar,nav { gap: 20px }
   .tour { grid-template-columns: 40% 56%; gap: 4% }
-  .hud { margin-right: 0 }
+  .tryout { margin-right: 0 }
+  .benefits .wrap > div { column-gap: 10px }
+  .benefits svg { width: 24px }
+  .benefits p { font-size: 13px; text-wrap: balance }
+  .benefits .wrap > div + div { padding-left: 12px }
+  .benefits h2 { font-size: 17px }
+  .demo button { font-size: 15px; gap: 9px; padding: 9px 10px }
+  .demo-head, .result { padding-inline: 4px }
   .intro { grid-template-columns: 60% 40% }
-  .hud { width: min(94%,285px) }
+  .lead { max-width: 94% }
   .keys { gap: 14px 21px }
   #choices a { padding: 10px 14px }
 }
@@ -108,20 +146,26 @@ footer a { white-space: nowrap }
   .intro, .tour, .faq, ol { grid-template-columns: 1fr; gap: 26px }
   .hero::before { background-size: auto 62%; background-position: 62% bottom }
   .hero::after { background: linear-gradient(180deg,#15181b 39%,#15181be6 53%,transparent 68%,#101214a6 97%) }
-  .intro { padding: 44px 0 30px; gap: 110px }
+  .intro { padding: 36px 0; gap: 84px }
   .edition { font-size: 13px }
-  h1 { font-size: clamp(35px,9.8vw,54px); margin: 17px 0 }
-  .lead { font-size: 15px }
-  .lead br { display: none }
+  h1 { font-size: clamp(31px,9.8vw,54px); margin: 17px 0 }
+  .lead { max-width: none; font-size: clamp(13px, 3.95vw, 16px) }
   .actions { gap: 16px; margin: 25px 0 12px }
   .button { padding: 12px 17px; gap: 7px; font-size: 15px }
   .secondary { font-size: 14px }
-  .hud { width: 248px; margin: 0; justify-self: center }
+  .tryout { width: min(100%,380px); margin: 0; justify-self: center }
+  .demo-head, .result { min-height: 46px }
+  .benefits .wrap { grid-template-columns: 1fr; padding-block: 30px; gap: 22px }
+  .benefits .wrap > div { column-gap: 18px }
+  .benefits .wrap > div + div { padding-left: 0; border: 0 }
+  .benefits h2 { font-size: 18px; margin: 0 0 3px }
+  .benefits p { font-size: 14px }
+  .benefits svg { width: 28px }
   .section { padding-block: 50px }
   h2 { margin-bottom: 22px }
   .faq h2 { margin-bottom: 0 }
   .keys { display: grid; gap: 15px }
-  .keys kbd { min-width: 62px; text-align: center }
+  .keys kbd { text-align: center }
   .download .wrap,footer { flex-direction: column; align-items: flex-start; gap: 18px }
   .links { width: 100% }
   .links .button { margin-top: 6px }
@@ -129,7 +173,7 @@ footer a { white-space: nowrap }
 }
 @media (max-width: 390px) {
   nav { display: none }
-  .version { font-size: 12px }
+  .version { font-size: 12px; word-spacing: -1px }
   .actions { gap: 12px }
   .button { padding-inline: 12px }
   .secondary { font-size: 13px }
@@ -137,5 +181,5 @@ footer a { white-space: nowrap }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto }
-  #choices a { transition: none }
+  #choices a, .demo i::after { transition: none }
 }

@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>D4 Helper · 暗黑 4 键鼠助手</title>
-  <meta name="description" content="在暗黑 4 里一键连按、长按或播放录制的动作。D4 Helper 是免费的 Windows x64 键鼠助手，支持鼠标轨迹、整段循环和游戏浮窗。">
-  <meta property="og:title" content="D4 Helper · 暗黑 4 键鼠助手">
-  <meta property="og:description" content="设置好自己的快捷键，回到游戏，按一次就能开始。">
-  <meta property="og:image" content="https://d4-helper.luming.host/assets/workspace.webp">
+  <title>D4 Helper · 暗黑 4 轻量宏助手</title>
+  <meta name="description" content="免费、免安装的暗黑 4 宏助手，下载约 7 MB。连按 F、按住右键、按顺序放技能，三个例子都已配好。收起窗口也能用。">
+  <meta property="og:title" content="D4 Helper · 暗黑 4 轻量宏助手">
+  <meta property="og:description" content="连按、长按、连招，打开自带的示例就能用。下载约 7 MB，免费免安装。">
+  <meta property="og:image" content="https://d4-helper.luming.host/assets/starter.webp">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.ico">
   <link rel="preload" href="assets/dusk.webp" as="image">
@@ -19,7 +19,7 @@
   <header><div class="wrap bar">
     <a class="brand" href="#top"><img width="38" height="38" src="assets/app-icon.png" alt="">D4 Helper</a>
     <nav aria-label="站点导航">
-      <a href="#tour">功能预览</a><a href="#start">快速上手</a><a href="#faq">常见问题</a>
+      <a href="#start">快速上手</a><a href="#tour">更多用法</a><a href="#faq">常见问题</a>
       <a class="source" href="https://github.com/indiefun/d4-helper">GitHub ↗</a>
     </nav>
     <a class="top-download" href="#download">下载助手</a>
@@ -27,60 +27,78 @@
   <main>
     <section class="hero" aria-labelledby="headline"><div class="wrap intro">
       <div>
-        <p class="edition"><span></span>暗黑破坏神 IV · Windows x64</p>
-        <h1 id="headline">重复的按键，<br><em>交给一个快捷键。</em></h1>
-        <p class="lead">连按交互键、按住鼠标右键，或录下一整套连招。<br>回到游戏，按一次开始，再按一次停止循环。</p>
+        <p class="edition"><span></span>暗黑 4 · 轻量宏助手</p>
+        <h1 id="headline">连按、长按、连招，<br><em>一个键就够了。</em></h1>
+        <p class="lead">打开自带的「自动连按 F」，回到游戏。<br>按一下 F1，助手替你连按 F。再按一下就停。</p>
         <div class="actions">
-          <a class="button" href="https://github.com/indiefun/d4-helper/releases/download/v2.0.2/D4Helper.exe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 Windows 版</a>
-          <a class="secondary" href="#start">第一次使用 <span>↓</span></a>
+          <a class="button" href="https://github.com/indiefun/d4-helper/releases/download/v2.0.2/D4Helper.exe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>免费下载</a>
+          <a class="secondary" href="#start">第一次怎么用 <span>↓</span></a>
         </div>
-        <p class="version">Rust 版 · <span>v2.0.2</span>　/　免费开源　/　单文件免安装</p>
+        <p class="version">Windows 64 位　·　约 7 MB　·　免安装　·　<span>v2.0.2</span></p>
       </div>
-      <figure class="hud">
-        <img src="assets/overlay.png" width="488" height="228" alt="电球法师方案中，F1 自动交互正在运行，中键持续按住处于待命状态，按 F11 锁窗">
-        <figcaption>游戏浮窗示例 <i></i> 绿色表示运行中</figcaption>
-      </figure>
+      <div class="tryout">
+        <div class="demo" hidden role="group" aria-labelledby="try-title">
+          <div class="demo-head"><strong id="try-title">点一下试试</strong><span>网页演示</span></div>
+          <button type="button" data-mode="repeat" aria-pressed="false"><kbd>F1</kbd>自动连按 F<i aria-hidden="true"></i></button>
+          <button type="button" data-mode="hold" aria-pressed="false"><kbd>F2</kbd>持续按住右键<i aria-hidden="true"></i></button>
+          <button type="button" data-mode="combo"><kbd>F3</kbd>连招 2 → 3 → 4<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 4 L20 12 L7 20 Z" stroke-linejoin="round"/></svg></button>
+          <div class="result"><span role="status">仅在网页演示，不会操作游戏</span><span class="output" aria-hidden="true"></span></div>
+        </div>
+        <figure class="hud">
+          <img src="assets/overlay.png" width="488" height="228" alt="游戏浮窗里，绿色表示正在自动连按，灰色表示待命">
+          <figcaption>游戏浮窗 · 绿色表示正在运行</figcaption>
+        </figure>
+      </div>
+    </div></section>
+    <section class="benefits" aria-label="助手特点"><div class="wrap">
+      <div><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 3v17m-7-7 7 7 7-7M5 20v6a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-6"/></svg>
+        <h2>约 7 MB，免安装</h2><p>下载一个文件，双击就能用。</p></div>
+      <div><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 28 21 11M7 25l1-10L20 3a6 6 0 0 1 9 9l-5 5h-6l3 3-5 5z"/></svg>
+        <h2>后台内存约 15 MB</h2><p>收起窗口也能连按。<a href="#usage">看实测</a></p></div>
+      <div><svg aria-hidden="true" viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="20" rx="4"/><path d="M9 12h1m5 0h1m5 0h1M9 16h1m5 0h1m5 0h1M11 21h10"/></svg>
+        <h2>自带 3 个常用宏</h2><p>选好动作，打开开关就能用。</p></div>
+    </div></section>
+    <section class="guide" id="start"><div class="wrap section">
+      <p class="eyebrow">第一次用</p><h2>让 F1 帮你连按 F</h2>
+      <ol>
+        <li><h3>双击打开助手</h3><p>把下载好的 <code>D4Helper.exe</code> 放进新文件夹，双击打开，就能看到「入门示例」。</p></li>
+        <li><h3>打开第一行的开关</h3><p>找到「自动连按 F」，点「预览」看看节奏。合适的话，打开右侧开关。<a href="assets/starter.webp">看图找开关 ↗</a></p></li>
+        <li><h3>回到游戏，按 F1</h3><p><a href="assets/overlay.png">游戏浮窗</a>里的开关变绿，说明助手正在连按。再按一次 <kbd>F1</kbd> 就停。</p></li>
+      </ol>
+      <div class="keys"><strong>想停下来？</strong><span>按 <kbd>Pause</kbd> 停止全部动作并解锁窗口。默认情况下，切出游戏也会自动停止。</span></div>
     </div></section>
     <section id="tour" class="wrap section tour" aria-labelledby="tour-title">
       <div>
-        <p class="eyebrow">功能预览</p><h2 id="tour-title">按你的习惯来</h2>
+        <p class="eyebrow">更多用法</p><h2 id="tour-title">想换个按法？</h2>
         <div id="choices">
-          <a href="assets/workspace.webp" aria-current="true" data-alt="主窗口里有三个独立的角色方案，当前在用的是电球法师"><strong>每个角色一套方案</strong><span>换角色时启用对应方案。可以复制、导入或导出，和朋友分享自己的设置。</span></a>
-          <a href="assets/sequence.webp" data-alt="编辑动作步骤时，可以设置按住和松开时长，插入等待或鼠标移动"><strong>连按、长按和连招</strong><span>按住多久、松开后等多久都能调整。可以在任意一步插入等待，或在游戏截图上选点移动鼠标。</span></a>
-          <a href="assets/recording.webp" data-alt="录制设置支持只录按键、点击位置或完整移动轨迹"><strong>录下操作，整段循环</strong><span>按 F12 开始或结束录制。可只录按键，也可记住鼠标落点和移动轨迹，再设置每轮间隔。</span></a>
+          <a href="assets/workspace.webp" aria-current="true" data-alt="主窗口里有三个独立的角色方案，当前在用的是电球法师"><strong>换成顺手的键</strong><span>点金色键帽，就能把 F1 换成顺手的键。每个角色都能单独保存设置，还能导出分享给朋友。</span></a>
+          <a href="assets/sequence.webp" data-alt="编辑动作步骤时，可以设置按住和松开时长，插入等待或鼠标移动"><strong>让技能之间停一停</strong><span>比如先按 2，等一下，再按 3 和 4。点开动作，在想停的地方加上「等待」就行。</span></a>
+          <a href="assets/recording.webp" data-alt="录制设置支持只录按键、点击位置或完整移动轨迹"><strong>把自己的连招录下来</strong><span>按 F12 开始和结束录制，鼠标移动也能一起记下来。想反复用这套连招，选「循环播放」。</span></a>
         </div>
       </div>
       <figure class="screen">
         <a id="full" href="assets/workspace.webp" aria-label="查看当前截图原图"><img id="preview" width="1600" height="1088" src="assets/workspace.webp" alt="主窗口里有三个独立的角色方案，当前在用的是电球法师"></a>
-        <figcaption>Rust 桌面版 · 示例方案 <a id="enlarge" href="assets/workspace.webp">查看原图 ↗</a></figcaption>
+        <figcaption>自定义方案示例 <a id="enlarge" href="assets/workspace.webp">查看原图 ↗</a></figcaption>
       </figure>
     </section>
-    <section class="guide" id="start"><div class="wrap section">
-      <p class="eyebrow">快速上手</p><h2>从自动按 F 开始</h2>
-      <ol>
-        <li><h3>下载并打开助手</h3><p>将 <code>D4Helper.exe</code> 放进新文件夹，双击运行。助手会在同一目录创建 <code>desk.json</code>，里面的三个入门示例默认停用。</p></li>
-        <li><h3>预览「自动连按 F」</h3><p>找到第一行 <kbd>F1</kbd>，点「预览」检查节奏。确认后打开右侧开关。想换启动键，直接点金色键帽。</p></li>
-        <li><h3>回到暗黑 4</h3><p>按 <kbd>F1</kbd> 开始连按，再按一次停止。切出游戏默认停止全部动作，切回来直接按启动键即可。</p></li>
-      </ol>
-      <div class="keys"><strong>默认快捷键</strong><span><kbd>F12</kbd> 录制 / 结束</span><span><kbd>F11</kbd> 锁窗 / 解锁</span><span><kbd>Pause</kbd> 停止全部并解锁</span></div>
-    </div></section>
     <section id="faq" class="wrap section faq">
       <div><p class="eyebrow">使用帮助</p><h2>常见问题</h2></div>
       <div>
-        <details><summary>怎么升级才能保留原来的宏？</summary><p>从 2.0.0 或 2.0.1 升级，请右键托盘图标选择「退出助手」，只替换原文件夹里的 <code>D4Helper.exe</code>，保留旁边的 <code>desk.json</code>。旧版留下的 <code>VERSION</code> 文件可以删除。</p><p>从 2.0.2 起，看到主界面右上方的「发现新版」后，点开并选择「更新并重启」。助手会校验下载文件并保留方案、宏和快捷键。若新版启动失败，助手会尝试恢复原版本。</p></details>
-        <details><summary>会在游戏时突然更新吗？</summary><p>不会。助手启动时在后台检查正式版，每 24 小时最多自动检查一次。只有点击「更新并重启」才会下载。下载时切回游戏，回来后再点「现在重启」。也可以在「偏好设置」里点「检查更新」。如果下载慢，可点「取消下载」，勾选「使用加速下载」后重试。如果无法检查版本，可在下方手动下载。</p></details>
-        <details><summary>换了文件夹，为什么只看到入门示例？</summary><p>助手会读取程序旁边的 <code>desk.json</code>。如果新目录里没有这个文件，助手就会生成入门示例。请退出助手，将新版程序放回原目录，或把原来的配置一起复制过去。早期 Python 版的 <code>config.json</code> 格式不同，请单独保留。</p></details>
-        <details><summary>录好的动作怎么循环播放？</summary><p>录制结果在当前方案顶部，默认停用。展开它，选「循环播放」，设置「每轮后等」的时间，再打开右侧开关。游戏里按启动键开始，再按一次停止。</p></details>
-        <details><summary>为什么切出游戏就停了？</summary><p>助手默认在游戏失去焦点时松开按键，避免误操作其他窗口。想防止意外切出，可在游戏里按 F11 锁窗。浮窗右侧会提示当前可用的锁窗或解锁键。切回前助手会停发动作，2 秒内切不回就停止并解锁。主动切走前先按 F11 解锁。</p></details>
-        <details><summary>关掉编辑窗口还能用吗？</summary><p>可以。点右上角 × 或「收起到托盘」会关闭编辑器，保留后台服务。双击托盘图标重新打开，右键菜单可以完全退出。</p></details>
-        <details><summary>怎么反馈问题或交流方案？</summary><p>加入 QQ 交流群 <strong>958154728</strong>，或在 <a href="https://github.com/indiefun/d4-helper/issues">GitHub Issues</a> 提交问题。请附上版本号和复现步骤。<a href="assets/donate.jpg">自愿打赏支持项目</a></p></details>
+        <details><summary>按了 F1 怎么没反应？</summary><p>第一次打开时，三个示例都是关着的。先打开「自动连按 F」右侧的开关，再切回暗黑 4 按 F1。助手窗口里的「预览」只演示效果。</p><p>如果你的游戏里交互键不是 F，点开「连按」那一行，把 F 改成游戏里实际使用的键。</p></details>
+        <details id="usage"><summary>收起窗口后还能用吗？占多少内存？</summary><p>设置好后，点「收起到托盘」，快捷键仍然能用。在一台 Windows 电脑上，用 2.0.2 版在后台模拟连按 F，20 秒内平均占用约 15 MB 内存。</p><p>这次测试没有打开游戏或显示浮窗。打开助手主窗口时会用更多内存，实际占用也会随电脑和使用情况变化。想改设置，双击任务栏右下角的助手图标即可。</p></details>
+        <details><summary>怎么让录好的连招一直循环？</summary><p>找到最上方刚录好的动作，展开后选「循环播放」，打开右侧开关。回到游戏，按它左边显示的快捷键开始，再按一次停止。想让两轮之间歇一会儿，改「每轮后等」的时间。</p></details>
+        <details><summary>为什么切出游戏就停了？</summary><p>这是为了避免按键落到聊天框或其他窗口里。切回游戏后再按一次快捷键，就能重新开始。</p><p>担心其他窗口突然弹出来？在游戏里按 F11 锁窗，助手会暂停动作并尝试切回游戏。2 秒内切不回就会停止并解锁。想主动切走，先再按一次 F11。</p></details>
+        <details id="upgrade"><summary>怎么升级才能保留原来的宏？</summary><p>从 2.0.2 起，点击「发现新版」，选择「更新并重启」即可。下载慢时可以取消下载，勾选「使用加速下载」后重试。</p><p>如果还在用 2.0.0 或 2.0.1，右键点击任务栏右下角的助手图标，选择「退出助手」。只替换原文件夹里的 <code>D4Helper.exe</code>，保留旁边的 <code>desk.json</code>，原来的方案和录制内容就都在。</p></details>
+        <details><summary>会在游戏时突然更新吗？</summary><p>不会。助手启动时会在后台检查新版，每 24 小时最多自动检查一次。你点了「更新并重启」才会下载。如果下载时切回游戏，等你回来点「现在重启」才会继续。</p><p>也可以在「偏好设置」里点「检查更新」。如果无法检查版本，可以从本页手动下载。</p></details>
+        <details><summary>换了文件夹，怎么找回自己的方案？</summary><p>退出助手，把新版程序放回原目录，或把原来的 <code>desk.json</code> 一起复制过去。这个文件里存着你的方案、快捷键和录制内容。新文件夹里没有它时，助手会创建一套入门示例。</p><p>早期版本的 <code>config.json</code> 格式不同，请单独保留。</p></details>
+        <details><summary>想问问题，或者和其他玩家交流？</summary><p>加入 QQ 交流群 <strong>958154728</strong>，也可以在 <a href="https://github.com/indiefun/d4-helper/issues">GitHub 上反馈问题</a>。记得带上版本号和出现问题时的操作步骤。</p><p><a href="assets/donate.jpg">自愿打赏支持项目</a></p></details>
       </div>
     </section>
     <section id="download" class="download"><div class="wrap">
-      <div><p class="eyebrow">Windows x64 · Rust 版</p><h2>下载 D4 Helper</h2><p>只需下载一个 EXE 文件，双击即可运行。<br>2.0.0 和 2.0.1 用户请从托盘退出助手，只替换 EXE，保留 <code>desk.json</code>。<br>从 2.0.2 起，后续新版可在助手内一键更新。</p></div>
-      <div class="links"><a class="button" href="https://github.com/indiefun/d4-helper/releases/download/v2.0.2/D4Helper.exe">下载 D4Helper.exe ↓</a>
-        <a href="https://github.com/indiefun/d4-helper/releases/tag/v2.0.2">查看发布说明 ↗</a>
-        <a href="https://gh-proxy.com/https://github.com/indiefun/d4-helper/releases/download/v2.0.2/D4Helper.exe">国内加速下载（第三方）↗</a></div>
+      <div><p class="eyebrow">Windows 64 位 · 免费开源</p><h2>下载 D4 Helper</h2><p>约 7 MB，双击就能用。三个示例默认关闭，用哪个就开哪个。</p><p>用的是 2.0.0 或 2.0.1？<a href="#upgrade">查看保留原有宏的升级方法</a></p></div>
+      <div class="links"><a class="button" href="https://github.com/indiefun/d4-helper/releases/download/v2.0.2/D4Helper.exe">下载 Windows 版 ↓</a>
+        <a href="https://gh-proxy.com/https://github.com/indiefun/d4-helper/releases/download/v2.0.2/D4Helper.exe">国内加速下载（第三方）↗</a>
+        <a href="https://github.com/indiefun/d4-helper/releases/tag/v2.0.2">查看版本说明 ↗</a></div>
     </div></section>
   </main>
   <footer class="wrap"><p>D4 Helper · MIT License · 独立开源项目，与 Blizzard Entertainment 无关联。</p><a href="#top">回到顶部 ↑</a></footer>
